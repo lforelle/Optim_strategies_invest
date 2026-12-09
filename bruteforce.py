@@ -1,13 +1,13 @@
-# charger le csv
 import csv
 import time
 
 
-# Investissement client max (€)
+# Client max investment (€)
 INVEST = 500
 
 
 def read_values_from_csv():
+    """Loading the CSV file."""
     shares_list = []
     with open("Liste_d_actions.csv", mode="r", encoding="utf-8") as f:
         reader = csv.DictReader(f)  # utilise la 1re ligne comme en-têtes
@@ -19,17 +19,16 @@ def read_values_from_csv():
 
 
 def main():
-    # On recupere les données du CSV dans une liste
+    """Main program"""
     shares_list = read_values_from_csv()
     actions = []
 
-    # Calcul du benefice par action
+    # Creation of list of shares tuples
     for share in shares_list:
         share_name = share[0]
         share_cost = int(share[1])
         share_gain = int(share[2].rstrip("%"))
 
-        # Mesurer le nombre d'actions achetables
         total_gain = share_cost * share_gain / 100
 
         share_tuple = (
@@ -40,38 +39,43 @@ def main():
         )
         actions.append(share_tuple)
 
-    combinaisons = [[]]
+    combinations = [[]]
 
-    # Liste toutes les combinaisons possibles
+    # List all possible tuple combinations
     for action in actions:
-        nouvelles_combinaisons = []
-        for combinaison in combinaisons:
-            nouvelle_combinaison = combinaison + [action]
-            nouvelles_combinaisons.append(nouvelle_combinaison)
-        combinaisons.extend(nouvelles_combinaisons)
+        new_combinations = []
+        for combination in combinations:
+            new_combination = combination + [action]
+            new_combinations.append(new_combination)
+        combinations.extend(new_combinations)
 
-    meilleur_benefice = 0
-    meilleur_cout = 0
-    meilleure_combinaison = []
+    best_gain = 0
+    best_cost = 0
+    best_combination = []
 
-    # Duree du processus
+    # Processus execution time measurement
     debut = time.perf_counter()
 
-    for combinaison in combinaisons:
-        cout_total = sum(action[1] for action in combinaison)
-        benefice_total = sum(action[3] for action in combinaison)
+    # Sum of costs and benefits per combination
+    for combination in combinations:
+        cout_total = sum(action[1] for action in combination)
+        benefice_total = sum(action[3] for action in combination)
 
-        if cout_total <= 500 and benefice_total > meilleur_benefice:
-            meilleur_benefice = benefice_total
-            meilleur_cout = cout_total
-            meilleure_combinaison = combinaison
-
-    print("meilleur_benefice:", meilleur_benefice)
-    print("meilleur_cout:", meilleur_cout)
-    print("meilleure_combinaison:", meilleure_combinaison)
+        if cout_total <= INVEST and benefice_total > best_gain:
+            best_gain = benefice_total
+            best_cost = cout_total
+            best_combination = combination
 
     fin = time.perf_counter()
-    print(f"Temps d'exécution : {fin - debut:.2f} secondes")
+
+    print(f"Meilleur benefice: {best_gain}€")
+    print(f"Meilleur cout: {best_cost}€")
+    print("Meilleure combinaison:")
+    for action in best_combination:
+        print(f"{action[0]:<10} | {action[1]:>4}€ | "
+              f"{action[2]:>3}% | {action[3]}€")
+
+    print(f"\nTemps d'exécution : {fin - debut:.2f} secondes\n")
 
 
 if __name__ == "__main__":
