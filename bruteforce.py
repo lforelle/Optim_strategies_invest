@@ -39,6 +39,9 @@ def main():
         )
         actions.append(share_tuple)
 
+    # Processus execution time measurement
+    debut = time.perf_counter()
+
     combinations = [[]]
 
     # List all possible tuple combinations
@@ -52,9 +55,6 @@ def main():
     best_gain = 0
     best_cost = 0
     best_combination = []
-
-    # Processus execution time measurement
-    debut = time.perf_counter()
 
     # Sum of costs and benefits per combination
     for combination in combinations:
