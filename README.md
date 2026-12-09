@@ -1,15 +1,14 @@
-# Optim_strategies_invest
+# Section 1
 Optimisation des stratégies d'investissement afin de dégager davantage de bénéfices
 
-L'algorithme doit suggérer une liste des actions les plus rentables que nous devrions acheter pour maximiser le profit d'un client au bout de deux ans.
+L'algorithme suggére une liste des actions les plus rentables que nous devrions acheter pour maximiser le profit d'un client au bout de deux ans.
 
-Les contraintes suivantes seront prises en compte:
+Les contraintes suivantes ont été prises en compte:
 - Chaque action ne peut être achetée qu'une seule fois.
 - Nous ne pouvons pas acheter une fraction d'action.
 - Nous pouvons dépenser au maximum 500 euros par client.
 
-le programme essaie toutes les différentes combinaisons d'actions qui correspondent à nos contraintes, et choisit le meilleur résultat. 
-Le programme lit donc un fichier contenant des informations sur les actions, explore toutes les combinaisons possibles et affiche le meilleur investissement.
+Le programme lit donc un fichier contenant des informations sur les actions, explore toutes les combinaisons possibles qui correspondent à ces contraintes, choisit le meilleur résultat et affiche le meilleur investissement.
 
 
 **_Definitions_**
