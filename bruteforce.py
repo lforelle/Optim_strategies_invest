@@ -21,7 +21,7 @@ def read_values_from_csv():
 def main():
     """Main program"""
     shares_list = read_values_from_csv()
-    actions = []
+    shares = []
 
     # Creation of list of shares tuples
     for share in shares_list:
@@ -37,15 +37,17 @@ def main():
             share_gain,
             total_gain
         )
-        actions.append(share_tuple)
+        shares.append(share_tuple)
 
+    # Processus execution time measurement
+    debut = time.perf_counter()
     combinations = [[]]
 
     # List all possible tuple combinations
-    for action in actions:
+    for share in shares:
         new_combinations = []
         for combination in combinations:
-            new_combination = combination + [action]
+            new_combination = combination + [share]
             new_combinations.append(new_combination)
         combinations.extend(new_combinations)
 
@@ -53,13 +55,10 @@ def main():
     best_cost = 0
     best_combination = []
 
-    # Processus execution time measurement
-    debut = time.perf_counter()
-
     # Sum of costs and benefits per combination
     for combination in combinations:
-        cout_total = sum(action[1] for action in combination)
-        benefice_total = sum(action[3] for action in combination)
+        cout_total = sum(share[1] for share in combination)
+        benefice_total = sum(share[3] for share in combination)
 
         if cout_total <= INVEST and benefice_total > best_gain:
             best_gain = benefice_total
@@ -71,11 +70,17 @@ def main():
     print(f"Meilleur benefice: {best_gain}€")
     print(f"Meilleur cout: {best_cost}€")
     print("Meilleure combinaison:")
-    for action in best_combination:
-        print(f"{action[0]:<10} | {action[1]:>4}€ | "
-              f"{action[2]:>3}% | {action[3]}€")
+    tab_title = "Action     | Cout  |  +X% | Bénéfice"
+    print("-" * len(tab_title))
+    print(tab_title) 
+    print("-" * len(tab_title))
+    
+    for share in best_combination:
+        print(f"{share[0]:<10} | {share[1]:>4}€ | "
+              f"{share[2]:>3}% | {share[3]:>6}€")
+    print("-" * len(tab_title))
 
-    print(f"\nTemps d'exécution : {fin - debut:.2f} secondes\n")
+    print(f"\nTemps d'exécution : {fin - debut:.6f} secondes\n")
 
 
 if __name__ == "__main__":
