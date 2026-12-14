@@ -72,9 +72,9 @@ def main():
     print("Meilleure combinaison:")
     tab_title = "Action     | Cout  |  +X% | Bénéfice"
     print("-" * len(tab_title))
-    print(tab_title) 
+    print(tab_title)
     print("-" * len(tab_title))
-    
+
     for share in best_combination:
         print(f"{share[0]:<10} | {share[1]:>4}€ | "
               f"{share[2]:>3}% | {share[3]:>6}€")
