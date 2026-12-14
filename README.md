@@ -1,148 +1,101 @@
-# _Optim_strategies_invest_
+# Optimisation de stratégies d'investissement
 
-Optimisation des stratégies d'investissement afin de dégager davantage de bénéfices
-L'algorithme suggére une liste des actions les plus rentables que nous devrions acheter pour maximiser le profit d'un client au bout de deux ans.
-Les contraintes suivantes ont été prises en compte:
-- Chaque action ne peut être achetée qu'une seule fois.
-- Nous ne pouvons pas acheter une fraction d'action.
-- Nous pouvons dépenser au maximum 500 euros par client.
+Ce projet recherche la combinaison d'actions qui maximise le bénéfice après
+deux ans, avec un budget maximal de **500 €**. Une action ne peut être achetée
+qu'une seule fois et il n'est pas possible d'acheter une fraction d'action.
 
-# Prérequis
+Le bénéfice d'une action est calculé ainsi :
 
-- Python 3
-- venv et pip pour créer un environnement virtuel et installer les outils
-du projet
-
-Sur Debian ou Ubuntu, installez Python et les outils nécessaires avec :
-```
-sudo apt update
-sudo apt install python3 python3-venv python3-pip
+```text
+bénéfice = coût × pourcentage de bénéfice / 100
 ```
 
-## Installation
-Depuis la racine du dépôt, créez et activez un environnement virtuel.
+## Prérequis
 
-Linux et macOS :
+- Python 3.8 ou version ultérieure ;
+- aucune dépendance externe : la bibliothèque standard de Python suffit.
+
+Un environnement virtuel est donc facultatif. Pour exécuter les scripts depuis
+la racine du projet :
+
+```bash
+python3 bruteforce.py
+python3 optimized.py
 ```
-python3 -m venv .venv
-source .venv/bin/activate
+
+## Fichiers du projet
+
+```text
+Optim_strategies_invest/
+├── Liste_d_actions.csv          # Petit jeu de données utilisé par bruteforce.py
+├── bruteforce.py                # Recherche exhaustive
+├── optimized.py                 # Programmation dynamique
+├── dataset1_Python+P7.csv       # Jeu de données volumineux n°1
+├── dataset2_Python+P7.csv       # Jeu de données volumineux n°2
 ```
-Windows PowerShell :
-```
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
 
-# Definitions
+Les fichiers `solution*_Python+P7.txt` ne sont pas lus par les programmes : ils
+servent uniquement de références fournies avec les jeux de données.
 
-**Actions**:
-- Chaque "Action-#" représente une action dans une entreprise différente. Si vous imaginez la valeur d'une entreprise comme étant une tarte entière, chaque action est comme une part de cette tarte.
+## Recherche exhaustive — `bruteforce.py`
 
-**Coût par action** (en euros):
-- Le coût d'une action de l'entreprise en euros.
+Le script lit `Liste_d_actions.csv`, génère toutes les combinaisons possibles,
+puis conserve celle dont le coût ne dépasse pas 500 € et dont le bénéfice est le
+plus élevé.
 
-**Bénéfice** (après 2 ans):
-- Il s'agit du bénéfice réalisé par le titulaire de l'action après 2 ans d'investissement dans l'entreprise. Le bénéfice est un pourcentage du coût de l'action.
+Format attendu pour le fichier source :
 
-
-# Section 1
-## Trouvez une solution brute-force
-_Script:_ "**bruteforce.py**"
-
-Le programme lit un fichier CSV contenant des informations relatives aux actions, explore toutes les combinaisons possibles qui correspondent à ces contraintes, choisit le meilleur résultat et affiche le meilleur investissement.
-- Les données d'entrée sont fournies via une fichier "csv" respectant le formattage suivant:
-```
+```csv
 Actions #,Coût par action (en euros),Bénéfice (après 2 ans)
 Action-1,20,5%
 Action-2,30,10%
-Action-3,50,15%
-...
 ```
-- les données sont parsées, le caractère '%' est retiré puis chaque ligne est stockée sous forme de tuple
-- toutes les combinaisons de tuples possibles sont recherchées et stockées dans 'combinations'
-- la somme des couts et des benefices est effectuée sur chaque combinaison
-- si le cout total est <= 500€ et que le benefice total est > meilleur gain precedent alors la meilleur combinaison est enregistrée puis affichée une fois toutes les combinaisons testées
 
-Nota: Le temps d'exécution du programme est affiché pour comparatif
+Le script affiche la meilleure combinaison, son coût, son bénéfice et le temps
+d'exécution mesuré avec `time.perf_counter()`.
 
-<ins>Resultat d'execution</ins>:
-```
+Sur le jeu de données de 20 actions fourni, le résultat est :
+
+```text
 Meilleur benefice: 99.08€
 Meilleur cout: 498€
-Meilleure combinaison:
-------------------------------------
-Action     | Cout  |  +X% | Bénéfice
-------------------------------------
-Action-4   |   70€ |  20% |   14.0€
-Action-5   |   60€ |  17% |   10.2€
-Action-6   |   80€ |  25% |   20.0€
-Action-8   |   26€ |  11% |   2.86€
-Action-10  |   34€ |  27% |   9.18€
-Action-11  |   42€ |  17% |   7.14€
-Action-13  |   38€ |  23% |   8.74€
-Action-18  |   10€ |  14% |    1.4€
-Action-19  |   24€ |  21% |   5.04€
-Action-20  |  114€ |  18% |  20.52€
-------------------------------------
-
-Temps d'exécution : 3.51 secondes
 ```
 
-# Section 2
-## Optimisez l'algorithme
-_Script:_ "**optimized.py**"
+Cette méthode est utile pour vérifier un petit jeu de données, mais elle est
+exponentielle : pour `n` actions, elle examine `2^n` combinaisons. Elle n'est
+donc pas adaptée aux fichiers de plusieurs centaines ou milliers d'actions.
 
-Explorer toutes les combinaisons d'actions possibles n'est pas necessaire, l'utilisation d'un programme dynamique, beaucoup plus rapide, évite de refaire plusieurs fois les mêmes calculs en mémorisant les résultats déjà obtenus pour les réutiliser ensuite.
-On utilise un tableau appelé "dp"
-- Chaque position du tableau représente un budget possible.
-- La valeur stockée représente le meilleur bénéfice que l'on peut obtenir avec ce budget maximal.
-    
-A chaque nouvelle action, le programme compare deux possibilités :
-1. Ne pas acheter cette action : on conserve le bénéfice précédent.
-2. Acheter cette action : on ajoute son bénéfice au meilleur résultat obtenu avec le budget restant.
+## Programmation dynamique — `optimized.py`
 
-Il conserve ensuite le meilleur des deux résultats.
-C'est ainsi que le tableau est progressivement rempli.
+Ce script résout le problème du sac à dos 0/1 avec un budget exprimé en
+centimes (`500 € = 50 000` centimes). Il conserve dans `dp[budget]` le meilleur
+bénéfice trouvé pour chaque budget possible. Le parcours des budgets se fait de
+haut en bas : une même action ne peut ainsi pas être ajoutée deux fois.
 
-Nota: Le temps d'exécution du programme est affiché pour comparatif
+Le script accepte les CSV au format suivant :
 
-<ins>Resultat d'execution</ins>:
-```
-Meilleur bénéfice: 99.08
-Meilleur cout: 498€
-Meilleure combinaison:
-------------------------------------
-Action     | Cout  |  +X% | Bénéfice
-------------------------------------
-Action-20  |  114€ |  18% |  20.52€
-Action-19  |   24€ |  21% |   5.04€
-Action-18  |   10€ |  14% |    1.4€
-Action-13  |   38€ |  23% |   8.74€
-Action-11  |   42€ |  17% |   7.14€
-Action-10  |   34€ |  27% |   9.18€
-Action-8   |   26€ |  11% |   2.86€
-Action-6   |   80€ |  25% |   20.0€
-Action-5   |   60€ |  17% |   10.2€
-Action-4   |   70€ |  20% |   14.0€
-------------------------------------
-
-Temps d'exécution : 0.001857 secondes
+```csv
+name,price,profit
+Share-XXXX,12.34,25.5
 ```
 
-# Section 3
-## Backtestez et optimisez
+Les en-têtes et les lignes non convertibles sont ignorés. Les prix négatifs sont
+écartés. Les prix sont convertis en centimes avec `round()` afin d'éviter les
+erreurs d'arrondi liées aux nombres à virgule flottante.
 
-Exécution sur des ensembles de données antérieurs avec données manquantes ou incorrectes
+Par défaut, le script utilise `dataset2_Python+P7.csv`. Pour choisir un autre
+jeu de données, modifiez la constante `CSV_FILE` en début de
+[`optimized.py`](optimized.py) :
 
+```python
+CSV_FILE = "dataset1_Python+P7.csv"
 ```
 
-```
+La complexité est `O(n × B)`, où `n` est le nombre d'actions et `B` le budget
+en centimes. Ici, `B = 50 000`. Cette approche est bien plus adaptée que la
+recherche exhaustive pour les grands jeux de données. Le temps exact affiché
+dépend de la machine et ne doit pas être comparé à une valeur fixe.
 
-# Structure du projet
-```
-Optim_strategies_invest/
-├── bruteforce.py
-├── optimized.py
-├── README.md
-└── requirements.txt
-```
+> Remarque : les fichiers de solution fournis peuvent ne pas correspondre au
+> résultat calculé si leurs règles ou leur version de données diffèrent. Le
+> programme optimise le bénéfice total sous la contrainte de 500 €.
