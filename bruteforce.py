@@ -1,5 +1,6 @@
 import csv
 import time
+from decimal import Decimal
 
 
 # Client max investment (€)
@@ -26,8 +27,8 @@ def main():
     # Creation of list of shares tuples
     for share in shares_list:
         share_name = share[0]
-        share_cost = int(share[1])
-        share_gain = int(share[2].rstrip("%"))
+        share_cost = Decimal(share[1])
+        share_gain = Decimal(share[2].rstrip("%"))
 
         total_gain = share_cost * share_gain / 100
 
@@ -41,9 +42,10 @@ def main():
 
     # Processus execution time measurement
     debut = time.perf_counter()
-    combinations = [[]]
 
     # List all possible tuple combinations
+    combinations = [[]]
+
     for share in shares:
         new_combinations = []
         for combination in combinations:
@@ -67,17 +69,17 @@ def main():
 
     fin = time.perf_counter()
 
-    print(f"Meilleur benefice: {best_gain}€")
+    print(f"Meilleur benefice: {best_gain:.2f}€")
     print(f"Meilleur cout: {best_cost}€")
     print("Meilleure combinaison:")
-    tab_title = "Action     | Cout  |  +X% | Bénéfice"
+    tab_title = "Action     |   Cout  |  +X%   | Bénéfice"
     print("-" * len(tab_title))
     print(tab_title)
     print("-" * len(tab_title))
 
     for share in best_combination:
-        print(f"{share[0]:<10} | {share[1]:>4}€ | "
-              f"{share[2]:>3}% | {share[3]:>6}€")
+        print(f"{share[0]:<10} | {share[1]:>6}€ | "
+              f"{share[2]:>5}% | {share[3]:>6.2f}€")
     print("-" * len(tab_title))
 
     print(f"\nTemps d'exécution : {fin - debut:.6f} secondes\n")
